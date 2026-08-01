@@ -16,7 +16,7 @@ BUDGET="${WAIT_FOR_RENDER_BUDGET_S:-10}"
 DEADLINE=$(($(date +%s) + BUDGET))
 LAST_TREE=""
 while (( $(date +%s) < DEADLINE )); do
-  LAST_TREE=$(axe describe-ui --udid "$UDID" 2>/dev/null)
+  LAST_TREE=$(axe_describe_ui)
   COUNT=$(echo "$LAST_TREE" | jq --arg id "$ANCHOR" '[.. | objects | select(.AXUniqueId? == $id)] | length')
   if [[ "$COUNT" -gt 0 ]]; then
     echo "rendered: $ANCHOR"

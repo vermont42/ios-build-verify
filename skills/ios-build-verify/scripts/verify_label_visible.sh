@@ -20,7 +20,7 @@ done
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/_resolve_udid.sh"
 
-TREE=$(axe describe-ui --udid "$UDID" 2>/dev/null)
+TREE=$(axe_describe_ui)
 COUNT=$(echo "$TREE" | jq --arg label "$LABEL" --arg role "$ROLE" '
   [.. | objects
    | select(.AXLabel? == $label and ($role == "" or .type? == $role))

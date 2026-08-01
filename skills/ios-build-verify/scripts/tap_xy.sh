@@ -61,7 +61,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/_resolve_udid.sh"
 
 if [[ "$HAVE_VERIFY_LABEL" -eq 1 ]]; then
-  POINT_JSON=$(axe describe-ui --point "${X},${Y}" --udid "$UDID" 2>/dev/null || true)
+  POINT_JSON=$(axe_describe_ui --point "${X},${Y}" 2>/dev/null || true)
   if [[ -z "$POINT_JSON" ]]; then
     echo "error: --verify-target: 'axe describe-ui --point ${X},${Y}' returned no element (the coordinate may fall in dead space, off-screen, or under a transient overlay). No tap dispatched." >&2
     exit 8

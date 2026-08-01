@@ -45,7 +45,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/_resolve_udid.sh"
 
 if [[ -n "$POINT" ]]; then
-  axe describe-ui --point "$POINT" --udid "$UDID"
+  axe_describe_ui --point "$POINT"
 else
-  axe describe-ui --udid "$UDID"
+  axe_describe_ui
 fi

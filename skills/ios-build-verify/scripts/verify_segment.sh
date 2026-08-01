@@ -52,7 +52,7 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/_resolve_udid.sh"
 
-TREE=$(axe describe-ui --udid "$UDID" 2>/dev/null)
+TREE=$(axe_describe_ui)
 COUNT=$(echo "$TREE" | jq --arg id "$ID" '[.. | objects | select(.AXUniqueId? == $id)] | length')
 
 if [[ "$COUNT" == "0" ]]; then
@@ -106,7 +106,7 @@ fi
 SEG_X=$(awk "BEGIN { printf \"%.0f\", $PARENT_X + ($PARENT_W / $SEGMENTS) * ($INDEX + 0.5) }")
 SEG_Y=$(awk "BEGIN { printf \"%.0f\", $PARENT_Y + $PARENT_H / 2 }")
 
-POINT_JSON=$(axe describe-ui --point "${SEG_X},${SEG_Y}" --udid "$UDID" 2>/dev/null || true)
+POINT_JSON=$(axe_describe_ui --point "${SEG_X},${SEG_Y}" 2>/dev/null || true)
 if [[ -z "$POINT_JSON" ]]; then
   echo "error: 'axe describe-ui --point ${SEG_X},${SEG_Y}' returned no output. Is the parent control visible?" >&2
   exit 4

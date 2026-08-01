@@ -43,7 +43,7 @@ done
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/_resolve_udid.sh"
 
-BEFORE=$(axe describe-ui --udid "$UDID" 2>/dev/null | shasum -a 256 | awk '{print $1}')
+BEFORE=$(axe_describe_ui | shasum -a 256 | awk '{print $1}')
 
 axe swipe \
   --start-x "$START_X" --start-y "$START_Y" \
@@ -52,7 +52,7 @@ axe swipe \
   --udid "$UDID" >/dev/null
 
 sleep 0.3  # let any animation settle before re-fingerprinting
-AFTER=$(axe describe-ui --udid "$UDID" 2>/dev/null | shasum -a 256 | awk '{print $1}')
+AFTER=$(axe_describe_ui | shasum -a 256 | awk '{print $1}')
 
 if [[ "$BEFORE" != "$AFTER" ]]; then
   echo "swipe advanced: AXTree changed (${START_X},${START_Y}) → (${END_X},${END_Y})"

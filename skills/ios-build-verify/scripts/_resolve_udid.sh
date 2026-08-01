@@ -12,12 +12,17 @@
   exit 2
 }
 
-UDID=$(xcrun simctl list devices booted \
-  | grep -E "^[[:space:]]+${TARGET_SIM} \(" \
-  | grep -oE '[0-9A-F-]{36}' \
-  | tail -1) || true
+_RESOLVE_UDID_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$_RESOLVE_UDID_DIR/_sim_udid.sh"
+# Every caller that resolves a UDID goes on to read the AXTree, so hand them the
+# retry-aware reader in the same breath.
+source "$_RESOLVE_UDID_DIR/_axe_tree.sh"
+UDID=$(sim_udid_for "$TARGET_SIM" booted)
 
 if [[ -z "$UDID" ]]; then
   echo "error: no booted simulator named '$TARGET_SIM'. Run launch_app.sh first, or check 'xcrun simctl list devices booted'." >&2
+  if [[ -n "$(sim_udid_for "$TARGET_SIM" available)" ]]; then
+    echo "hint: a device by that name exists but is not booted." >&2
+  fi
   exit 3
 fi

@@ -41,18 +41,16 @@ EOF
   esac
 done
 
-# Resolve UDID for TARGET_SIM via grep/awk on simctl's text-table output.
-# Format: "    <name> (<UDID>) (<state>)". The trailing " (" in the pattern
-# disambiguates "iPhone 17" from "iPhone 17 Pro" (prefix collision).
-# `tail -1` prefers the latest-runtime match: simctl lists runtimes in ascending
-# order, so a device that exists under multiple runtimes (e.g., iPhone 17 under
-# both iOS 26.0 and iOS 26.3) resolves to the newest one — which matches the
-# app's deployment target in the common case.
-UDID=$(xcrun simctl list devices available \
-  | grep -E "^[[:space:]]+${TARGET_SIM} \(" \
-  | grep -oE '[0-9A-F-]{36}' \
-  | tail -1) || true
-[[ -n "$UDID" ]] || { echo "error: simulator '$TARGET_SIM' not found." >&2; exit 3; }
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/_sim_udid.sh"
+# launch_app.sh resolves its own UDID (the device need not be booted yet), so it
+# does not go through _resolve_udid.sh and must pull the AXTree reader in itself.
+source "$SCRIPT_DIR/_axe_tree.sh"
+UDID=$(sim_udid_for "$TARGET_SIM" available)
+[[ -n "$UDID" ]] || {
+  echo "error: simulator '$TARGET_SIM' not found. Names must match exactly, including any parenthesized chip suffix — check 'xcrun simctl list devices available'." >&2
+  exit 3
+}
 
 if ! xcrun simctl list devices booted | grep -q "$UDID"; then
   echo "booting..."
@@ -154,7 +152,7 @@ BUDGET="${WAIT_FOR_RENDER_BUDGET_S:-10}"
 DEADLINE=$(($(date +%s) + BUDGET))
 DISMISSED_ONBOARDING=0
 while (( $(date +%s) < DEADLINE )); do
-  TREE=$(axe describe-ui --udid "$UDID" 2>/dev/null || true)
+  TREE=$(axe_describe_ui 2>/dev/null || true)
   if echo "$TREE" | grep -q "$FIRST_SCREEN_ID"; then
     if [[ "$STALE_BUILD" -eq 1 ]]; then
       echo "launched (STALE BUILD): $APP_NAME ($BUNDLE_ID) on $TARGET_SIM ($UDID) — installed .app is older than your source (e.g. $STALE_EXAMPLE); this UI is PRE-EDIT. Run build_app.sh, then launch_app.sh."

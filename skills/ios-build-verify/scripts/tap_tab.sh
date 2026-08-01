@@ -85,7 +85,7 @@ if [[ -n "$VERIFY_ANCHOR" ]]; then
   BUDGET="${WAIT_FOR_RENDER_BUDGET_S:-10}"
   DEADLINE=$(($(date +%s) + BUDGET))
   while (( $(date +%s) < DEADLINE )); do
-    COUNT=$(axe describe-ui --udid "$UDID" 2>/dev/null \
+    COUNT=$(axe_describe_ui \
       | jq --arg id "$VERIFY_ANCHOR" '[.. | objects | select(.AXUniqueId? == $id)] | length')
     if [[ "$COUNT" -gt 0 ]]; then
       echo "rendered: $VERIFY_ANCHOR"

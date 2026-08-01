@@ -36,7 +36,7 @@ _pill_overlap_check() {
   local pill_y_bottom="${pill_y_band##* }"
 
   local tree
-  tree=$(axe describe-ui --udid "$UDID" 2>/dev/null) || return 0
+  tree=$(axe_describe_ui 2>/dev/null) || return 0
   [[ -n "$tree" ]] || return 0
 
   local axframe

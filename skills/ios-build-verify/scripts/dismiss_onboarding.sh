@@ -39,7 +39,7 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/_resolve_udid.sh"
 
-TREE=$(axe describe-ui --udid "$UDID" 2>/dev/null)
+TREE=$(axe_describe_ui)
 COUNT=$(echo "$TREE" | jq --arg l "$LABEL" '[.. | objects | select(.AXLabel? == $l)] | length' 2>/dev/null || echo "0")
 
 if [[ "$COUNT" == "0" ]]; then

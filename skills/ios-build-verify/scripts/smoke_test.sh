@@ -70,7 +70,7 @@ else
   for i in "${!MAIN_TABS[@]}"; do
     TAB="${MAIN_TABS[$i]}"
 
-    BEFORE_FP=$(axe describe-ui --udid "$UDID" 2>/dev/null | shasum -a 256 | awk '{print $1}')
+    BEFORE_FP=$(axe_describe_ui | shasum -a 256 | awk '{print $1}')
 
     if "$SCRIPT_DIR/tap_tab.sh" "$TAB" >/dev/null 2>&1; then
       sleep 0.5  # let the tab transition settle (typically 100–300ms; 0.5s is over-generous but cheap)
@@ -84,7 +84,7 @@ else
           fail "tab $TAB (anchor '$ANCHOR' not present — check the label exact-match, or see SKILL.md 'Identifier rollup' if a parent container's identifier is masking the leaf)"
         fi
       else
-        AFTER_FP=$(axe describe-ui --udid "$UDID" 2>/dev/null | shasum -a 256 | awk '{print $1}')
+        AFTER_FP=$(axe_describe_ui | shasum -a 256 | awk '{print $1}')
         if [[ "$BEFORE_FP" != "$AFTER_FP" ]]; then
           ok "tab $TAB (AXTree changed; no MAIN_TAB_ANCHORS configured)"
         else

@@ -12,7 +12,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/_resolve_udid.sh"
 source "$SCRIPT_DIR/_classify_present_ids.sh"
 
-TREE=$(axe describe-ui --udid "$UDID" 2>/dev/null)
+TREE=$(axe_describe_ui)
 COUNT=$(echo "$TREE" | jq --arg id "$ID" '[.. | objects | select(.AXUniqueId? == $id)] | length')
 
 if [[ "$COUNT" == "0" ]]; then

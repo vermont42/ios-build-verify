@@ -13,6 +13,10 @@
 #
 # Requires $UDID and $TARGET_SIM in scope (typically sourced after _resolve_udid.sh).
 # Silent no-op when:
+#   - MAIN_TABS is empty or undeclared (no TabView, so no pill to obscure anything;
+#     same guard tap_tab.sh uses). Without this, apps with no TabView had every
+#     element in the bottom ~80pt refused — Diverg, 2026-11-01: a "Compare" button
+#     at y≈804 hit exit 7 on iPhone 17 (band 782-862) with MAIN_TABS=().
 #   - data/coordinates.json doesn't exist
 #   - jq isn't available
 #   - the device entry has no floating_tab_pill_y_band field
@@ -22,6 +26,8 @@
 _pill_overlap_check() {
   local mode="$1"  # "id" or "label"
   local value="$2"
+
+  [[ ${MAIN_TABS+x} && ${#MAIN_TABS[@]} -gt 0 ]] || return 0
 
   local script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   local coords_file="$script_dir/../data/coordinates.json"

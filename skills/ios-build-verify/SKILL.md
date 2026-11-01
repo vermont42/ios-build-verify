@@ -370,7 +370,7 @@ Tap the element matching `AXUniqueId`. Default selector path; cheapest, most sta
 <scripts>/tap_id.sh input_convert_month
 ```
 
-Pre-flight: looks up the target's `AXFrame` and checks whether its y-center falls within the device's `floating_tab_pill_y_band` (per `data/coordinates.json`). On overlap, exits 7 with a "likely obscured by floating tab pill" warning and a pointer to the "Designing for verify ops" section's adaptive-list-height pattern. Catches the silent-miss-tap-on-the-pill class at the boundary instead of letting it propagate.
+Pre-flight: looks up the target's `AXFrame` and checks whether its y-center falls within the device's `floating_tab_pill_y_band` (per `data/coordinates.json`). On overlap, exits 7 with a "likely obscured by floating tab pill" warning and a pointer to the "Designing for verify ops" section's adaptive-list-height pattern. Catches the silent-miss-tap-on-the-pill class at the boundary instead of letting it propagate. Skipped when `MAIN_TABS` is empty or undeclared: an app with no TabView has no pill, so nothing near the bottom of the screen is obscured.
 
 Exit codes: `0` on dispatch (note: dispatch ≠ behavioral effect; see below); `1` propagated from AXe when the identifier isn't found in the tree; `2` config missing or no argument; `3` no booted simulator; `7` resolved AXFrame y-center overlaps the floating tab pill (HID tap would land on the pill, not the target — fix the upstream layout).
 
@@ -968,7 +968,7 @@ List { ForEach(savedRows) { row in /* ... */ } }
 
 The constants (52, 16, 180) are not portable; the *shape* `min(content × per-row + padding, max)` is. Calibrate per-app from a couple of `describe-ui` AXFrame readings.
 
-`tap_id.sh` and `tap_label.sh` ship a proactive overlap check: before HID dispatch, they look up the target's AXFrame and compare its y-center against the device's `floating_tab_pill_y_band` from `data/coordinates.json`. On overlap, they exit 7 with a "likely obscured by floating tab pill" warning rather than dispatching the doomed tap. This catches the bug at the boundary instead of letting it propagate downstream.
+`tap_id.sh` and `tap_label.sh` ship a proactive overlap check: before HID dispatch, they look up the target's AXFrame and compare its y-center against the device's `floating_tab_pill_y_band` from `data/coordinates.json`. On overlap, they exit 7 with a "likely obscured by floating tab pill" warning rather than dispatching the doomed tap. The check only runs when `MAIN_TABS` is non-empty; apps without a TabView skip it. This catches the bug at the boundary instead of letting it propagate downstream.
 
 ### Screenshot before driving taps on a freshly-grown layout
 
